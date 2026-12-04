@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { LandingPage } from '../pages/LandingPage';
@@ -68,17 +68,9 @@ describe('LandingPage and Interactive Components', () => {
     expect(faqButton).toBeInTheDocument();
   });
 
-  it('opens video modal on play click and closes on Escape', () => {
+  it('does not render the removed Video Demonstrations section', () => {
     renderPage();
-    const playButtons = screen.getAllByRole('button', { name: /Play video:/i });
-    expect(playButtons.length).toBeGreaterThan(0);
-
-    // Open first modal
-    fireEvent.click(playButtons[0]);
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
-
-    // Close via Escape key
-    fireEvent.keyDown(window, { key: 'Escape' });
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Architecture & Feature Walkthroughs/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Play video:/i })).not.toBeInTheDocument();
   });
 });

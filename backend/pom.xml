@@ -142,11 +142,10 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- H2 In-Memory Database for Isolated Unit and Slice Tests -->
+        <!-- H2 In-Memory Database for Isolated Unit Tests and Standalone Local Mode -->
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
-            <scope>test</scope>
         </dependency>
     </dependencies>
 

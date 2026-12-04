@@ -107,8 +107,15 @@ export const AdminDashboard: React.FC = () => {
   // Fetch accounts for governance
   const loadAccounts = async () => {
     try {
-      const res = await api.get<ApiResponse<Account[]>>('/admin/accounts');
-      setAccounts(res.data?.data || []);
+      const res = await api.get<ApiResponse<Page<Account> | Account[]>>('/admin/accounts?size=100');
+      const data = res.data?.data;
+      if (Array.isArray(data)) {
+        setAccounts(data);
+      } else if (data && 'content' in data) {
+        setAccounts(data.content || []);
+      } else {
+        setAccounts([]);
+      }
     } catch {
       // Fallback: list through accounts endpoint
       try {
@@ -230,7 +237,7 @@ export const AdminDashboard: React.FC = () => {
       await api.post('/admin/users', {
         fullName: staffFullName.trim(),
         email: staffEmail.trim().toLowerCase(),
-        phoneNumber: staffPhone.trim(),
+        phone: staffPhone.trim(),
         password: staffPassword,
         role: staffRole,
       });
@@ -324,7 +331,7 @@ export const AdminDashboard: React.FC = () => {
 
     setIsUpdatingSetting(true);
     try {
-      await api.put(`/admin/settings/${editingSetting.settingKey}`, {
+      await api.put(`/admin/settings/${editingSetting.id}`, {
         settingValue: settingValueInput.trim(),
       });
       showToast(`System setting "${editingSetting.settingKey}" updated successfully.`, 'success');
@@ -744,8 +751,8 @@ export const AdminDashboard: React.FC = () => {
                       <tr key={acc.id}>
                         <td className="ps-3 font-monospace fw-bold">{acc.maskedAccountNumber}</td>
                         <td><span className="badge bg-secondary-subtle text-secondary">{acc.accountType}</span></td>
-                        <td className="fw-semibold">₹ {acc.balance.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
-                        <td className="fw-semibold text-success">₹ {acc.availableBalance.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+                        <td className="fw-semibold">₹ {(acc.balance ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+                        <td className="fw-semibold text-success">₹ {(acc.availableBalance ?? acc.balance ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
                         <td>
                           <span className={`badge ${acc.status === 'ACTIVE' ? 'bg-success' : 'bg-danger'}`}>
                             {acc.status}

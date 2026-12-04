@@ -140,12 +140,13 @@ public class AuthController {
     private void addRefreshTokenCookie(HttpServletResponse response, String refreshToken) {
         if (refreshToken != null) {
             boolean isSecure = appProperties.getSecurity().getCookie().isSecure();
+            String sameSite = appProperties.getSecurity().getCookie().getSameSite();
             ResponseCookie cookie = ResponseCookie.from(REFRESH_TOKEN_COOKIE_NAME, refreshToken)
                     .httpOnly(true)
                     .secure(isSecure)
                     .path("/api/v1/auth")
                     .maxAge(7 * 24 * 60 * 60) // 7 days
-                    .sameSite("Strict")
+                    .sameSite(sameSite != null && !sameSite.isBlank() ? sameSite : "Strict")
                     .build();
             response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
         }
@@ -153,12 +154,13 @@ public class AuthController {
 
     private void clearRefreshTokenCookie(HttpServletResponse response) {
         boolean isSecure = appProperties.getSecurity().getCookie().isSecure();
+        String sameSite = appProperties.getSecurity().getCookie().getSameSite();
         ResponseCookie cookie = ResponseCookie.from(REFRESH_TOKEN_COOKIE_NAME, "")
                 .httpOnly(true)
                 .secure(isSecure)
                 .path("/api/v1/auth")
                 .maxAge(0)
-                .sameSite("Strict")
+                .sameSite(sameSite != null && !sameSite.isBlank() ? sameSite : "Strict")
                 .build();
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
     }

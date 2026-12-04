@@ -7,7 +7,6 @@ import com.trustpay.guardian.audit.AuditTargetType;
 import com.trustpay.guardian.common.ApiResponse;
 import com.trustpay.guardian.fraud.FraudRule;
 import com.trustpay.guardian.security.UserPrincipal;
-import com.trustpay.guardian.settings.SystemSetting;
 import com.trustpay.guardian.transaction.TransactionStatus;
 import com.trustpay.guardian.transaction.TransactionType;
 import com.trustpay.guardian.transaction.dto.TransactionResponse;
@@ -183,13 +182,15 @@ public class AdminController {
     }
 
     @GetMapping("/settings")
-    public ResponseEntity<ApiResponse<List<SystemSetting>>> getSettings() {
-        List<SystemSetting> settings = adminService.getSettings();
+    public ResponseEntity<ApiResponse<List<SystemSettingResponse>>> getSettings() {
+        List<SystemSettingResponse> settings = adminService.getSettings().stream()
+                .map(SystemSettingResponse::fromEntity)
+                .toList();
         return ResponseEntity.ok(ApiResponse.success(settings));
     }
 
     @PutMapping("/settings/{id}")
-    public ResponseEntity<ApiResponse<SystemSetting>> updateSetting(
+    public ResponseEntity<ApiResponse<SystemSettingResponse>> updateSetting(
             @PathVariable Long id,
             @Valid @RequestBody UpdateSettingRequest request,
             @AuthenticationPrincipal UserPrincipal currentUser,
@@ -198,8 +199,8 @@ public class AdminController {
         String ipAddress = servletRequest.getRemoteAddr();
         String requestId = servletRequest.getHeader("X-Request-ID");
 
-        SystemSetting updated = adminService.updateSetting(
-                id, request, currentUser.getId(), ipAddress, requestId);
+        SystemSettingResponse updated = SystemSettingResponse.fromEntity(
+                adminService.updateSetting(id, request, currentUser.getId(), ipAddress, requestId));
 
         return ResponseEntity.ok(ApiResponse.success("System setting updated successfully", updated));
     }

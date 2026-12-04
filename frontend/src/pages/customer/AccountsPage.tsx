@@ -54,8 +54,8 @@ export const AccountsPage: React.FC = () => {
       const params = new URLSearchParams();
       params.append('page', page.toString());
       params.append('size', size.toString());
-      if (startDate) params.append('startDate', startDate);
-      if (endDate) params.append('endDate', endDate);
+      if (startDate) params.append('startDate', `${startDate}T00:00:00Z`);
+      if (endDate) params.append('endDate', `${endDate}T23:59:59.999Z`);
 
       const res = await api.get<ApiResponse<Page<Transaction>>>(
         `/accounts/${selectedAccountId}/statement?${params.toString()}`

@@ -14,7 +14,7 @@ const loginSchema = z.object({
 type LoginFormData = z.infer<typeof loginSchema>;
 
 export const LoginPage: React.FC = () => {
-  const { login, quickLogin, user } = useAuth();
+  const { login, quickLogin } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -53,9 +53,8 @@ export const LoginPage: React.FC = () => {
     setIsSubmitting(true);
 
     try {
-      await login(data.email, data.password);
-      // Wait for state to settle, then redirect
-      redirectAfterLogin(user?.role);
+      const loggedInUser = await login(data.email, data.password);
+      redirectAfterLogin(loggedInUser?.role);
     } catch (err: unknown) {
       const msg = getErrorMessage(err);
       if (msg.toLowerCase().includes('lock') || msg.toLowerCase().includes('too many failed') || msg.toLowerCase().includes('locked')) {

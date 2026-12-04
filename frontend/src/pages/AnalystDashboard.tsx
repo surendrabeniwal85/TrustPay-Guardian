@@ -48,8 +48,12 @@ export const AnalystDashboard: React.FC = () => {
       if (statusFilter !== 'ALL') {
         url += `&status=${statusFilter}`;
       }
-      if (severityFilter !== 'ALL') {
-        url += `&riskLevel=${severityFilter}`;
+      if (severityFilter === 'HIGH') {
+        url += '&minRiskScore=70';
+      } else if (severityFilter === 'MEDIUM') {
+        url += '&minRiskScore=40&maxRiskScore=69';
+      } else if (severityFilter === 'LOW') {
+        url += '&maxRiskScore=39';
       }
 
       const [alertsRes] = await Promise.all([

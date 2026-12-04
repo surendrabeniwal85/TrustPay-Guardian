@@ -26,7 +26,7 @@ import java.math.BigDecimal;
  * Passwords are loaded from environment variable DEV_SEED_PASSWORD (via AppProperties).
  */
 @Component
-@Profile("dev")
+@Profile({"dev", "local"})
 public class DevDataSeeder implements CommandLineRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DevDataSeeder.class);

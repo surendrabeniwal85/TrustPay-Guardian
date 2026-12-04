@@ -81,7 +81,7 @@ app:
       refresh-expiration-ms: ${JWT_REFRESH_EXPIRATION_MS:604800000}
     cookie:
       secure: ${COOKIE_SECURE:true}
-      same-site: Strict
+      same-site: ${COOKIE_SAMESITE:Strict}
     cors:
       allowed-origin: ${FRONTEND_ORIGIN:https://guardian.trustpay.internal}
 

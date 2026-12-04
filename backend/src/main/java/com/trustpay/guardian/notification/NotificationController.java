@@ -1,6 +1,7 @@
 package com.trustpay.guardian.notification;
 
 import com.trustpay.guardian.common.ApiResponse;
+import com.trustpay.guardian.notification.dto.NotificationResponse;
 import com.trustpay.guardian.security.UserPrincipal;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -28,9 +29,12 @@ public class NotificationController {
 
     @GetMapping
     @Operation(summary = "List user notifications", description = "Retrieve list of up to 50 recent notifications for authenticated user")
-    public ResponseEntity<ApiResponse<List<Notification>>> getNotifications(
+    public ResponseEntity<ApiResponse<List<NotificationResponse>>> getNotifications(
             @AuthenticationPrincipal UserPrincipal currentUser) {
-        List<Notification> notifications = notificationService.getUserNotifications(currentUser.getId());
+        List<NotificationResponse> notifications = notificationService.getUserNotifications(currentUser.getId())
+                .stream()
+                .map(NotificationResponse::fromEntity)
+                .toList();
         return ResponseEntity.ok(ApiResponse.success(notifications));
     }
 

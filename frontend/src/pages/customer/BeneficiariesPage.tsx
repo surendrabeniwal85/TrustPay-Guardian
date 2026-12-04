@@ -56,12 +56,13 @@ export const BeneficiariesPage: React.FC = () => {
     setVerifiedName(null);
 
     try {
-      const res = await api.post<ApiResponse<{ maskedHolderName: string; maskedAccountNumber: string }>>(
+      const res = await api.get<ApiResponse<{ maskedAccountHolderName?: string; maskedHolderName?: string; accountNumber?: string }>>(
         '/beneficiaries/lookup',
-        { accountNumber: accountNumber.trim() }
+        { params: { accountNumber: accountNumber.trim() } }
       );
-      if (res.data?.data?.maskedHolderName) {
-        setVerifiedName(res.data.data.maskedHolderName);
+      const holderName = res.data?.data?.maskedAccountHolderName || res.data?.data?.maskedHolderName;
+      if (holderName) {
+        setVerifiedName(holderName);
       } else {
         setVerifyError('Account not found in bank directory');
       }

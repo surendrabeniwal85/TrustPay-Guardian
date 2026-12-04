@@ -94,12 +94,13 @@ export const TransferPage: React.FC = () => {
     setManualRecipientName(null);
 
     try {
-      const res = await api.post<ApiResponse<{ maskedHolderName: string; maskedAccountNumber: string }>>(
+      const res = await api.get<ApiResponse<{ maskedAccountHolderName?: string; maskedHolderName?: string; accountNumber?: string }>>(
         '/beneficiaries/lookup',
-        { accountNumber: manualAccountNumber.trim() }
+        { params: { accountNumber: manualAccountNumber.trim() } }
       );
-      if (res.data?.data?.maskedHolderName) {
-        setManualRecipientName(res.data.data.maskedHolderName);
+      const holderName = res.data?.data?.maskedAccountHolderName || res.data?.data?.maskedHolderName;
+      if (holderName) {
+        setManualRecipientName(holderName);
       } else {
         setLookupError('Account not found in simulated directory');
       }
@@ -169,9 +170,9 @@ export const TransferPage: React.FC = () => {
     try {
       const payload = {
         sourceAccountId: Number(sourceAccountId),
-        recipientAccountNumber: getRecipientAccountNumber(),
+        destinationAccountNumber: getRecipientAccountNumber(),
         amount: parseFloat(amount),
-        notes: notes.trim() || undefined,
+        description: notes.trim() || undefined,
       };
 
       const res = await api.post<ApiResponse<Transaction>>(

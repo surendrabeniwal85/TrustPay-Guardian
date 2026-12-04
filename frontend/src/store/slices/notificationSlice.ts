@@ -20,8 +20,12 @@ export const fetchUnreadCount = createAsyncThunk<number>(
   'notifications/fetchUnreadCount',
   async (_, { rejectWithValue }) => {
     try {
-      const response = await api.get<ApiResponse<number>>('/notifications/unread-count');
-      return response.data?.data ?? 0;
+      const response = await api.get<ApiResponse<number | { unreadCount?: number }>>('/notifications/unread-count');
+      const data = response.data?.data;
+      if (typeof data === 'number') {
+        return data;
+      }
+      return data?.unreadCount ?? 0;
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Failed to fetch unread count';
       return rejectWithValue(message);

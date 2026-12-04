@@ -7,10 +7,10 @@ interface AuthContextType {
   role: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  login: (email: string, password: string) => Promise<void>;
-  register: (fullName: string, email: string, phoneNumber: string, password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<UserSummary | null>;
+  register: (fullName: string, email: string, phoneNumber: string, password: string) => Promise<UserSummary | null>;
   logout: () => Promise<void>;
-  quickLogin: (roleKey: 'admin' | 'analyst' | 'customer1' | 'customer2') => Promise<void>;
+  quickLogin: (roleKey: 'admin' | 'analyst' | 'customer1' | 'customer2') => Promise<UserSummary | null>;
   refreshUser: () => Promise<void>;
 }
 
@@ -59,27 +59,31 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     performSilentRefresh();
   }, [clearSession]);
 
-  const login = async (email: string, password: string) => {
+  const login = async (email: string, password: string): Promise<UserSummary | null> => {
     const res = await api.post<ApiResponse<AuthResponse>>('/auth/login', { email, password });
-    if (res.data?.data) {
-      const authData = res.data.data;
+    const authData = res.data?.data;
+    if (authData?.accessToken && authData?.user) {
       setAccessToken(authData.accessToken);
       setUser(authData.user);
+      return authData.user;
     }
+    throw new Error('Backend API is unreachable or misconfigured. Verify VITE_API_BASE_URL is set.');
   };
 
-  const register = async (fullName: string, email: string, phoneNumber: string, password: string) => {
+  const register = async (fullName: string, email: string, phoneNumber: string, password: string): Promise<UserSummary | null> => {
     const res = await api.post<ApiResponse<AuthResponse>>('/auth/register', {
       fullName,
       email,
       phoneNumber,
       password,
     });
-    if (res.data?.data) {
-      const authData = res.data.data;
+    const authData = res.data?.data;
+    if (authData?.accessToken && authData?.user) {
       setAccessToken(authData.accessToken);
       setUser(authData.user);
+      return authData.user;
     }
+    throw new Error('Backend API is unreachable or misconfigured. Verify VITE_API_BASE_URL is set.');
   };
 
   const logout = async () => {
@@ -92,30 +96,26 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
-  const quickLogin = async (roleKey: 'admin' | 'analyst' | 'customer1' | 'customer2') => {
+  const quickLogin = async (roleKey: 'admin' | 'analyst' | 'customer1' | 'customer2'): Promise<UserSummary | null> => {
     let email = '';
-    let password = '';
+    const password = import.meta.env.VITE_DEMO_SEED_PASSWORD || 'DemoSeedPassword123!';
 
     switch (roleKey) {
       case 'admin':
-        email = 'admin@trustpay.com';
-        password = 'Admin@123';
+        email = 'admin@trustpay.internal';
         break;
       case 'analyst':
-        email = 'analyst@trustpay.com';
-        password = 'Analyst@123';
+        email = 'analyst@trustpay.internal';
         break;
       case 'customer1':
         email = 'john.doe@example.com';
-        password = 'Customer@123';
         break;
       case 'customer2':
         email = 'jane.smith@example.com';
-        password = 'Customer@123';
         break;
     }
 
-    await login(email, password);
+    return await login(email, password);
   };
 
   return (

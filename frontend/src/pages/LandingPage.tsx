@@ -5,7 +5,6 @@ import { PublicStatsCounters } from '../components/home/PublicStatsCounters';
 import { FraudPipelineSection } from '../components/home/FraudPipelineSection';
 import { FeatureCardsSection } from '../components/home/FeatureCardsSection';
 import { SecurityHighlightsSection } from '../components/home/SecurityHighlightsSection';
-import { VideoGalleryModal } from '../components/home/VideoGalleryModal';
 import { TestimonialCarousel } from '../components/home/TestimonialCarousel';
 import { FaqAccordion } from '../components/home/FaqAccordion';
 import { FinalCtaSection } from '../components/home/FinalCtaSection';
@@ -32,19 +31,16 @@ export const LandingPage: React.FC = () => {
       {/* 6. Defense-in-Depth Security Highlights */}
       <SecurityHighlightsSection />
 
-      {/* 7. Video Demonstrations Gallery & Modal Player */}
-      <VideoGalleryModal />
-
-      {/* 8. Peer Reviews (Labelled as Educational Demo Content) */}
+      {/* 7. Peer Reviews (Labelled as Educational Demo Content) */}
       <TestimonialCarousel />
 
-      {/* 9. Technical & Architecture FAQ Accordion */}
+      {/* 8. Technical & Architecture FAQ Accordion */}
       <FaqAccordion />
 
-      {/* 10. Final Call to Action */}
+      {/* 9. Final Call to Action */}
       <FinalCtaSection />
 
-      {/* 11. Footer */}
+      {/* 10. Footer */}
       <Footer />
     </div>
   );

@@ -35,8 +35,8 @@ export const TransactionsPage: React.FC = () => {
       params.append('size', size.toString());
       if (statusFilter) params.append('status', statusFilter);
       if (typeFilter) params.append('type', typeFilter);
-      if (startDate) params.append('startDate', startDate);
-      if (endDate) params.append('endDate', endDate);
+      if (startDate) params.append('startDate', `${startDate}T00:00:00Z`);
+      if (endDate) params.append('endDate', `${endDate}T23:59:59.999Z`);
       if (search.trim()) params.append('search', search.trim());
 
       const res = await api.get<ApiResponse<Page<Transaction>>>(`/transactions?${params.toString()}`);
@@ -143,8 +143,7 @@ export const TransactionsPage: React.FC = () => {
               >
                 <option value="">All Types</option>
                 <option value="DEPOSIT">Deposit</option>
-                <option value="TRANSFER_OUT">Transfer Out</option>
-                <option value="TRANSFER_IN">Transfer In</option>
+                <option value="TRANSFER">Transfer</option>
               </select>
             </div>
 
@@ -261,12 +260,12 @@ export const TransactionsPage: React.FC = () => {
                         <span className="badge bg-secondary-subtle text-secondary">{tx.type}</span>
                       </td>
                       <td className="font-monospace small">
-                        {tx.type === 'TRANSFER_OUT'
+                        {tx.type === 'TRANSFER_OUT' || tx.type === 'TRANSFER'
                           ? tx.destinationMaskedAccountNumber || 'External'
                           : tx.sourceMaskedAccountNumber || 'Self Deposit'}
                       </td>
-                      <td className={`fw-semibold ${tx.type === 'TRANSFER_OUT' ? 'text-danger' : 'text-success'}`}>
-                        {tx.type === 'TRANSFER_OUT' ? '-' : '+'} ₹{' '}
+                      <td className={`fw-semibold ${tx.type === 'TRANSFER_OUT' || tx.type === 'TRANSFER' ? 'text-danger' : 'text-success'}`}>
+                        {tx.type === 'TRANSFER_OUT' || tx.type === 'TRANSFER' ? '-' : '+'} ₹{' '}
                         {tx.amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                       </td>
                       <td>{getStatusBadge(tx.status)}</td>
