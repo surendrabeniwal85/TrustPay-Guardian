@@ -32,9 +32,9 @@ export const SecurityHighlightsSection: React.FC = () => {
                   <i className="bi bi-speedometer fs-5"></i>
                 </div>
                 <div>
-                  <h3 className="h6 fw-bold mb-1">Bucket4j Adaptive Rate Limiting</h3>
+                  <h3 className="h6 fw-bold mb-1">Adaptive Rate Limiting</h3>
                   <p className="small text-muted mb-0">
-                    Token bucket rate limiting throttles authentication brute-forcing (10 req/min/IP) and transfer flooding (20 req/min/user) with HTTP 429 Retry-After responses.
+                    Token-bucket rate limiting throttles authentication brute-forcing (10 req/min/IP) and transfer flooding (20 req/min/user) automatically.
                   </p>
                 </div>
               </div>
@@ -82,22 +82,22 @@ export const SecurityHighlightsSection: React.FC = () => {
                   <strong className="text-success">&check; Enforced</strong>
                 </li>
                 <li className="list-group-item bg-transparent d-flex justify-content-between px-0">
-                  <span>JaCoCo Domain Line Coverage</span>
-                  <strong className="text-success">&gt; 80% Gate</strong>
+                  <span>Encrypted Password Hashing (BCrypt)</span>
+                  <strong className="text-success">&check; Enforced</strong>
                 </li>
                 <li className="list-group-item bg-transparent d-flex justify-content-between px-0">
-                  <span>Flyway Validate-on-Migrate</span>
+                  <span>Atomic Balance &amp; Hold Validation</span>
                   <strong className="text-success">&check; Active</strong>
                 </li>
                 <li className="list-group-item bg-transparent d-flex justify-content-between px-0">
-                  <span>OpenAPI 3.1 Documentation</span>
-                  <strong className="text-success">&check; Swagger UI</strong>
+                  <span>Strict Role Segregation (Customer / Analyst / Admin)</span>
+                  <strong className="text-success">&check; Enforced</strong>
                 </li>
               </ul>
 
               <div className="p-3 rounded bg-body-tertiary border small text-muted">
                 <i className="bi bi-info-circle me-1 text-primary"></i>
-                Security posture independently audited against OWASP Top 10 standards. Full review recorded in <code>docs/SECURITY_REVIEW.md</code>.
+                Every account action, transfer decision, and administrative update is recorded in an immutable audit trail.
               </div>
             </div>
           </div>

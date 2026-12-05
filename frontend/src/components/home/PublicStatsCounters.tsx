@@ -11,10 +11,10 @@ interface PublicStats {
 }
 
 const DEFAULT_STATS: PublicStats = {
-  totalTransfers: 154,
-  totalVolume: 745000,
-  totalUsers: 48,
-  alertsAnalyzed: 32,
+  totalTransfers: 0,
+  totalVolume: 0,
+  totalUsers: 0,
+  alertsAnalyzed: 0,
 };
 
 export const PublicStatsCounters: React.FC = () => {

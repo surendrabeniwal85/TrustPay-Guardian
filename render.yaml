@@ -13,7 +13,7 @@ services:
       - key: DEV_SEED_PASSWORD
         value: DemoSeedPassword123!
       - key: FRONTEND_ORIGIN
-        sync: false
+        value: https://trust-pay-guardian.vercel.app,http://localhost:5173
       - key: COOKIE_SECURE
         value: "true"
       - key: COOKIE_SAMESITE

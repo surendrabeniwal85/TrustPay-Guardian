@@ -14,7 +14,7 @@ const loginSchema = z.object({
 type LoginFormData = z.infer<typeof loginSchema>;
 
 export const LoginPage: React.FC = () => {
-  const { login, quickLogin } = useAuth();
+  const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -63,23 +63,6 @@ export const LoginPage: React.FC = () => {
       } else {
         setServerError(msg || 'Invalid email or password. Please verify your credentials.');
       }
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const handleQuickLogin = async (roleKey: 'admin' | 'analyst' | 'customer1' | 'customer2') => {
-    setServerError(null);
-    setIsLockedOut(false);
-    setIsSubmitting(true);
-    try {
-      await quickLogin(roleKey);
-      let targetRole = 'CUSTOMER';
-      if (roleKey === 'admin') targetRole = 'ADMIN';
-      if (roleKey === 'analyst') targetRole = 'FRAUD_ANALYST';
-      redirectAfterLogin(targetRole);
-    } catch (err: unknown) {
-      setServerError(getErrorMessage(err));
     } finally {
       setIsSubmitting(false);
     }
@@ -182,62 +165,13 @@ export const LoginPage: React.FC = () => {
                 )}
               </button>
 
-              <div className="text-center small text-muted mb-4">
-                Don't have an account?{' '}
+              <div className="text-center small text-muted mb-0">
+                Don&apos;t have an account?{' '}
                 <Link to="/register" className="text-decoration-none fw-semibold">
                   Open an Account
                 </Link>
               </div>
             </form>
-
-            {/* Quick-Persona Demonstration Switcher */}
-            <div className="pt-3 border-top" style={{ borderColor: 'var(--tpg-border-color)' }}>
-              <div className="small fw-semibold text-muted text-center mb-2">
-                &mdash; Demo 1-Click Persona Sign-In &mdash;
-              </div>
-              <div className="row g-2">
-                <div className="col-6">
-                  <button
-                    type="button"
-                    onClick={() => handleQuickLogin('customer1')}
-                    className="btn btn-outline-primary btn-sm w-100 text-truncate"
-                    disabled={isSubmitting}
-                  >
-                    Customer (John)
-                  </button>
-                </div>
-                <div className="col-6">
-                  <button
-                    type="button"
-                    onClick={() => handleQuickLogin('customer2')}
-                    className="btn btn-outline-primary btn-sm w-100 text-truncate"
-                    disabled={isSubmitting}
-                  >
-                    Customer (Jane)
-                  </button>
-                </div>
-                <div className="col-6">
-                  <button
-                    type="button"
-                    onClick={() => handleQuickLogin('analyst')}
-                    className="btn btn-outline-warning btn-sm w-100 text-truncate"
-                    disabled={isSubmitting}
-                  >
-                    Fraud Analyst
-                  </button>
-                </div>
-                <div className="col-6">
-                  <button
-                    type="button"
-                    onClick={() => handleQuickLogin('admin')}
-                    className="btn btn-outline-danger btn-sm w-100 text-truncate"
-                    disabled={isSubmitting}
-                  >
-                    Administrator
-                  </button>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </div>

@@ -10,7 +10,7 @@ const FAQS: FaqItem[] = [
   {
     id: 'faq1',
     question: 'Is TrustPay Guardian connected to real banking rails or UPI networks?',
-    answer: 'No. TrustPay Guardian is strictly an educational simulation platform designed to showcase production-grade Java full-stack engineering and explainable fraud risk triage. All bank account numbers, customer names, balances, and transfer transactions are completely synthetic. It does not move real currency and is not certified under PCI-DSS or banking regulatory bodies.',
+    answer: 'No. TrustPay Guardian is an educational digital banking platform designed to demonstrate secure financial workflows and explainable fraud risk triage. All bank account numbers, customer names, balances, and transfer transactions are completely simulated. It does not move real currency and is not certified under PCI-DSS or banking regulatory bodies.',
   },
   {
     id: 'faq2',

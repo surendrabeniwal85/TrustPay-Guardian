@@ -15,7 +15,6 @@ describe('Route Guards', () => {
       login: vi.fn(),
       register: vi.fn(),
       logout: vi.fn(),
-      quickLogin: vi.fn(),
       refreshUser: vi.fn(),
     });
 
@@ -48,7 +47,6 @@ describe('Route Guards', () => {
       login: vi.fn(),
       register: vi.fn(),
       logout: vi.fn(),
-      quickLogin: vi.fn(),
       refreshUser: vi.fn(),
     });
 

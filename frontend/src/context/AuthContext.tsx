@@ -10,7 +10,6 @@ interface AuthContextType {
   login: (email: string, password: string) => Promise<UserSummary | null>;
   register: (fullName: string, email: string, phoneNumber: string, password: string) => Promise<UserSummary | null>;
   logout: () => Promise<void>;
-  quickLogin: (roleKey: 'admin' | 'analyst' | 'customer1' | 'customer2') => Promise<UserSummary | null>;
   refreshUser: () => Promise<void>;
 }
 
@@ -96,28 +95,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
-  const quickLogin = async (roleKey: 'admin' | 'analyst' | 'customer1' | 'customer2'): Promise<UserSummary | null> => {
-    let email = '';
-    const password = import.meta.env.VITE_DEMO_SEED_PASSWORD || 'DemoSeedPassword123!';
-
-    switch (roleKey) {
-      case 'admin':
-        email = 'admin@trustpay.internal';
-        break;
-      case 'analyst':
-        email = 'analyst@trustpay.internal';
-        break;
-      case 'customer1':
-        email = 'john.doe@example.com';
-        break;
-      case 'customer2':
-        email = 'jane.smith@example.com';
-        break;
-    }
-
-    return await login(email, password);
-  };
-
   return (
     <AuthContext.Provider
       value={{
@@ -128,7 +105,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         login,
         register,
         logout,
-        quickLogin,
         refreshUser,
       }}
     >

@@ -52,4 +52,4 @@ app:
       secure: ${COOKIE_SECURE:true}
       same-site: ${COOKIE_SAMESITE:None}
     cors:
-      allowed-origin: ${FRONTEND_ORIGIN:http://localhost:5173}
+      allowed-origin: ${FRONTEND_ORIGIN:https://trust-pay-guardian.vercel.app,http://localhost:5173}

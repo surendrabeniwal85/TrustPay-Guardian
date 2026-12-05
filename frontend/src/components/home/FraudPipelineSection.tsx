@@ -16,7 +16,7 @@ const STAGES: PipelineStage[] = [
     badge: 'Stage 1',
     icon: 'bi-fingerprint',
     description: 'Each transfer request presents a client-generated UUID Idempotency-Key.',
-    technicalDetails: 'Unique index in MySQL prevents double debits during network retries or double clicks.',
+    technicalDetails: 'Unique database index prevents double debits during network retries or double clicks.',
   },
   {
     id: 2,

@@ -9,7 +9,7 @@ spring:
     url: jdbc:sqlite:${SQLITE_DB_PATH:./data/trustpay_guardian.db}?journal_mode=WAL&busy_timeout=10000&foreign_keys=on
     driver-class-name: org.sqlite.JDBC
     hikari:
-      maximum-pool-size: 10
+      maximum-pool-size: 1
       connection-timeout: 30000
 
   flyway:

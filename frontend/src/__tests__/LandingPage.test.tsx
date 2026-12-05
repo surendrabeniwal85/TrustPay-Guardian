@@ -48,7 +48,7 @@ describe('LandingPage and Interactive Components', () => {
 
   it('renders hero, headline, and platform badge', () => {
     renderPage();
-    expect(screen.getByText(/Educational Digital Banking Platform/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Educational Digital Banking Platform/i).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText(/Fraud-Aware Digital Banking with/i)).toBeInTheDocument();
   });
 
@@ -68,9 +68,11 @@ describe('LandingPage and Interactive Components', () => {
     expect(faqButton).toBeInTheDocument();
   });
 
-  it('does not render the removed Video Demonstrations section', () => {
+  it('does not render removed Video Demonstrations or tech-stack badges', () => {
     renderPage();
     expect(screen.queryByText(/Architecture & Feature Walkthroughs/i)).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Play video:/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Java 25 LTS/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Spring Boot 4\.1\.1/i)).not.toBeInTheDocument();
   });
 });

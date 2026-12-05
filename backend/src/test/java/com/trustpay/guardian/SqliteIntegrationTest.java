@@ -46,7 +46,7 @@ class SqliteIntegrationTest {
     private Flyway flyway;
 
     @Test
-    @DisplayName("SQLite supports Flyway migrations, registration, JWT auth, deposits, transfers, fraud alerts, and admin queries")
+    @DisplayName("SQLite supports Flyway migrations, real user registration, JWT auth, transfers, fraud alerts, and admin queries")
     void sqliteEndToEndPersistenceAndJwtAuth() throws Exception {
         assertThat(flyway.info().applied()).hasSize(6);
 
@@ -55,27 +55,45 @@ class SqliteIntegrationTest {
                 .apply(springSecurity())
                 .build();
 
-        String registerPayload = """
-                {
-                  "fullName": "DBeaver Demo User",
-                  "email": "dbeaver.user@example.com",
-                  "phoneNumber": "9876501234",
-                  "password": "DemoUser@123!"
-                }
-                """;
-
-        // 1. Register real user -> creates user + savings account + JWT
-        String regRes = mockMvc.perform(post("/api/v1/auth/register")
+        // 1. Register Recipient User -> creates user + savings account
+        String recipientReg = mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(registerPayload))
+                        .content("""
+                                {
+                                  "fullName": "Recipient Real User",
+                                  "email": "recipient.real@example.com",
+                                  "phoneNumber": "9876501111",
+                                  "password": "DemoUser@123!"
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        String recipientToken = JsonPath.read(recipientReg, "$.data.accessToken");
+
+        String recipientAccRes = mockMvc.perform(get("/api/v1/accounts")
+                        .header("Authorization", "Bearer " + recipientToken))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        String recipientAccountNumber = JsonPath.read(recipientAccRes, "$.data[0].accountNumber");
+
+        // 2. Register Sender User -> creates user + savings account + JWT
+        String senderReg = mockMvc.perform(post("/api/v1/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "fullName": "DBeaver Demo User",
+                                  "email": "dbeaver.user@example.com",
+                                  "phoneNumber": "9876501234",
+                                  "password": "DemoUser@123!"
+                                }
+                                """))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.data.accessToken").isNotEmpty())
                 .andExpect(jsonPath("$.data.user.email").value("dbeaver.user@example.com"))
                 .andReturn().getResponse().getContentAsString();
+        String userToken = JsonPath.read(senderReg, "$.data.accessToken");
 
-        String userToken = JsonPath.read(regRes, "$.data.accessToken");
-
-        // 2. Fetch created account and deposit funds
+        // 3. Fetch created account and deposit funds
         String accRes = mockMvc.perform(get("/api/v1/accounts")
                         .header("Authorization", "Bearer " + userToken))
                 .andExpect(status().isOk())
@@ -91,22 +109,22 @@ class SqliteIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.status").value("APPROVED_SIMULATED"));
 
-        // 3. Add beneficiary and execute high-amount transfer (>= 50,000) -> triggers R1 (30) + R4 (30) = 60 -> PENDING_REVIEW
+        // 4. Add recipient as beneficiary & send >= 50,000 -> triggers R1 (30) + R4 (30) = 60 -> PENDING_REVIEW
         mockMvc.perform(post("/api/v1/beneficiaries")
                         .header("Authorization", "Bearer " + userToken)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"recipientAccountNumber\":\"TPG100000000001\",\"nickname\":\"John Demo\"}"))
+                        .content("{\"recipientAccountNumber\":\"" + recipientAccountNumber + "\",\"nickname\":\"Real Recipient\"}"))
                 .andExpect(status().isCreated());
 
         mockMvc.perform(post("/api/v1/transactions/transfer")
                         .header("Authorization", "Bearer " + userToken)
                         .header("Idempotency-Key", UUID.randomUUID().toString())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"sourceAccountId\":" + accountId + ",\"destinationAccountNumber\":\"TPG100000000001\",\"amount\":55000.00,\"description\":\"SQLite fraud check\"}"))
+                        .content("{\"sourceAccountId\":" + accountId + ",\"destinationAccountNumber\":\"" + recipientAccountNumber + "\",\"amount\":55000.00,\"description\":\"SQLite fraud check\"}"))
                 .andExpect(status().isAccepted())
                 .andExpect(jsonPath("$.data.status").value("PENDING_REVIEW"));
 
-        // 4. Login as Admin -> verify new user appears in User Governance & dashboard metrics load
+        // 5. Login as Admin -> verify registered user appears in User Governance & dashboard metrics load
         String adminLoginRes = mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"admin@trustpay.internal\",\"password\":\"DemoSeedPassword123!\"}"))
