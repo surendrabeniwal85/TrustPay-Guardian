@@ -42,6 +42,9 @@ RUN groupadd -g 10001 appgroup && \
 
 WORKDIR /app
 
+# Prepare writable SQLite data directory for non-root appuser
+RUN mkdir -p /app/data && chown -R appuser:appgroup /app/data
+
 # Copy the built jar from builder stage
 COPY --from=builder --chown=appuser:appgroup /build/target/*.jar /app/app.jar
 
@@ -51,7 +54,7 @@ EXPOSE 8080
 
 # Health check against Spring Boot Actuator
 HEALTHCHECK --interval=20s --timeout=5s --start-period=30s --retries=3 \
-  CMD curl -fsS http://localhost:8080/actuator/health || exit 1
+  CMD curl -fsS "http://localhost:${PORT:-8080}/actuator/health" || exit 1
 
 ENTRYPOINT ["java", \
   "-XX:+UseContainerSupport", \

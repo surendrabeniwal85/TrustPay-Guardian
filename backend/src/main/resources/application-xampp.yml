@@ -1,0 +1,35 @@
+# Optional XAMPP MySQL / MariaDB local profile
+spring:
+  config:
+    activate:
+      on-profile: xampp
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://127.0.0.1:3306/trustpay_guardian?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${SPRING_DATASOURCE_USERNAME:root}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    validate-on-migrate: true
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: false
+
+app:
+  simulation-mode: true
+  security:
+    jwt:
+      secret: ${JWT_SECRET:TrustPayGuardianSecureLocalJwtSecretKeyMustBeAtLeast64BytesLongForHS512AlgorithmToPassStartupValidation!}
+      expiration-ms: 900000
+      refresh-expiration-ms: 604800000
+    cookie:
+      secure: false
+      same-site: Strict
+    cors:
+      allowed-origin: ${FRONTEND_ORIGIN:http://localhost:5173}

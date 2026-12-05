@@ -1,39 +1,40 @@
-# Local standalone profile configuration
-# Boots an in-memory/embedded H2 database in MySQL compatibility mode with Flyway migrations
+# Local persistent SQLite profile (DBeaver-ready)
+# Stores all users, accounts, transactions, alerts, and audit logs in a local SQLite file
 spring:
   config:
     activate:
       on-profile: local
 
   datasource:
-    url: jdbc:h2:mem:trustpay_guardian;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DEFAULT_LOCK_TIMEOUT=15000;DB_CLOSE_DELAY=-1
-    driver-class-name: org.h2.Driver
-    username: sa
-    password: ""
+    url: jdbc:sqlite:${SQLITE_DB_PATH:./data/trustpay_guardian.db}?journal_mode=WAL&busy_timeout=10000&foreign_keys=on
+    driver-class-name: org.sqlite.JDBC
     hikari:
-      maximum-pool-size: 15
+      maximum-pool-size: 10
       connection-timeout: 30000
 
   flyway:
     enabled: true
-    locations: classpath:db/migration
+    locations: classpath:db/migration-sqlite
     clean-disabled: false
 
   jpa:
     hibernate:
-      ddl-auto: validate
+      ddl-auto: none
     open-in-view: false
     show-sql: false
     properties:
       hibernate:
-        dialect: org.hibernate.dialect.H2Dialect
+        dialect: org.hibernate.community.dialect.SQLiteDialect
 
 app:
   simulation-mode: true
   security:
     jwt:
-      secret: TrustPayGuardianSecureLocalJwtSecretKeyMustBeAtLeast64BytesLongForHS512AlgorithmToPassStartupValidation!
+      secret: ${JWT_SECRET:TrustPayGuardianSecureLocalJwtSecretKeyMustBeAtLeast64BytesLongForHS512AlgorithmToPassStartupValidation!}
       expiration-ms: 900000
       refresh-expiration-ms: 604800000
+    cookie:
+      secure: ${COOKIE_SECURE:false}
+      same-site: ${COOKIE_SAMESITE:Strict}
     cors:
-      allowed-origin: http://localhost:5173
+      allowed-origin: ${FRONTEND_ORIGIN:http://localhost:5173}

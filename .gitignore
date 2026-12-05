@@ -16,10 +16,20 @@ frontend/build/
 *.tsbuildinfo
 .npm/
 
+# SQLite local & runtime database files
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+backend/data/
+data/
+
 # Environment files and secrets
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+!frontend/.env.example
 *.pem
 *.key
 *.p12
@@ -55,6 +65,8 @@ Desktop.ini
 
 # Testing and Code Coverage
 frontend/coverage/
+frontend/playwright-report/
+frontend/test-results/
 backend/target/site/jacoco/
 .nyc_output/
 playwright-report/

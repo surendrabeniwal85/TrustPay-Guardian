@@ -345,28 +345,26 @@ export const AdminDashboard: React.FC = () => {
     }
   };
 
-  // Simulated 14-day transactions trend data
-  const trendData = [
-    { date: 'Oct 12', transactions: 12, volume: 45000 },
-    { date: 'Oct 14', transactions: 19, volume: 82000 },
-    { date: 'Oct 16', transactions: 15, volume: 61000 },
-    { date: 'Oct 18', transactions: 24, volume: 115000 },
-    { date: 'Oct 20', transactions: 31, volume: 142000 },
-    { date: 'Oct 22', transactions: 28, volume: 125000 },
-    { date: 'Oct 24', transactions: 38, volume: 190000 },
-    { date: 'Oct 26', transactions: 44, volume: 220000 },
-  ];
+  // Live 14-day transactions trend data from /admin/dashboard
+  const trendData = (metrics?.dailyTransactions ?? []).map((item) => ({
+    date: item.date,
+    transactions: item.count,
+  }));
 
-  // Alerts by rule distribution
-  const ruleDistribution = [
-    { rule: 'R1 High Amount', hits: 14 },
-    { rule: 'R2 Velocity', hits: 8 },
-    { rule: 'R3 New Beneficiary', hits: 22 },
-    { rule: 'R4 Rapid Beneficiary', hits: 6 },
-    { rule: 'R5 Out of Pattern', hits: 11 },
-    { rule: 'R6 Balance Depletion', hits: 9 },
-    { rule: 'R7 Failed Logins', hits: 5 },
-  ];
+  // Live alerts by rule distribution from /admin/dashboard
+  const ruleLabels: Record<string, string> = {
+    R1: 'R1 High Amount',
+    R2: 'R2 Velocity',
+    R3: 'R3 Unusual Hour',
+    R4: 'R4 New Beneficiary',
+    R5: 'R5 Amount Spike',
+    R6: 'R6 Daily Limit',
+    R7: 'R7 Failed Logins',
+  };
+  const ruleDistribution = Object.entries(ruleLabels).map(([code, label]) => ({
+    rule: label,
+    hits: metrics?.alertsByRule?.[code] ?? 0,
+  }));
 
   return (
     <div className="container py-4">
@@ -463,8 +461,8 @@ export const AdminDashboard: React.FC = () => {
               <div className="card h-100 border shadow-sm" style={{ backgroundColor: 'var(--tpg-bg-surface)' }}>
                 <div className="card-body">
                   <div className="text-secondary small fw-medium">Total Registered Users</div>
-                  <div className="h3 fw-bold text-primary my-1">{metrics?.totalUsers ?? 48}</div>
-                  <div className="small text-muted">{metrics?.activeUsers ?? 45} Active Accounts</div>
+                  <div className="h3 fw-bold text-primary my-1">{metrics?.totalUsers ?? 0}</div>
+                  <div className="small text-muted">{metrics?.activeUsers ?? 0} Active Users</div>
                 </div>
               </div>
             </div>
@@ -473,9 +471,9 @@ export const AdminDashboard: React.FC = () => {
                 <div className="card-body">
                   <div className="text-secondary small fw-medium">System Ledger Volume</div>
                   <div className="h3 fw-bold text-success my-1">
-                    ₹ {((metrics?.totalBalance ?? 1850000) / 100000).toFixed(1)} Lakh
+                    ₹ {((metrics?.totalBalance ?? 0) / 100000).toFixed(2)} Lakh
                   </div>
-                  <div className="small text-muted">{metrics?.totalAccounts ?? 62} Customer Accounts</div>
+                  <div className="small text-muted">{metrics?.totalAccounts ?? 0} Customer Accounts</div>
                 </div>
               </div>
             </div>
@@ -483,8 +481,8 @@ export const AdminDashboard: React.FC = () => {
               <div className="card h-100 border shadow-sm" style={{ backgroundColor: 'var(--tpg-bg-surface)' }}>
                 <div className="card-body">
                   <div className="text-secondary small fw-medium">Total Transactions</div>
-                  <div className="h3 fw-bold text-info-emphasis my-1">{metrics?.totalTransactions ?? 184}</div>
-                  <div className="small text-muted">{metrics?.approvedTransactions ?? 162} Approved</div>
+                  <div className="h3 fw-bold text-info-emphasis my-1">{metrics?.totalTransactions ?? 0}</div>
+                  <div className="small text-muted">{metrics?.approvedTransactions ?? 0} Approved</div>
                 </div>
               </div>
             </div>
@@ -492,7 +490,7 @@ export const AdminDashboard: React.FC = () => {
               <div className="card h-100 border shadow-sm" style={{ backgroundColor: 'var(--tpg-bg-surface)' }}>
                 <div className="card-body">
                   <div className="text-secondary small fw-medium">Open Fraud Alerts</div>
-                  <div className="h3 fw-bold text-danger my-1">{metrics?.openAlerts ?? 12}</div>
+                  <div className="h3 fw-bold text-danger my-1">{metrics?.openAlerts ?? 0}</div>
                   <div className="small text-muted">7-Rule Engine Active</div>
                 </div>
               </div>

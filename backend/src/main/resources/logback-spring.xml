@@ -22,7 +22,7 @@
     </appender>
 
     <!-- Profile Specific Configurations -->
-    <springProfile name="dev,default,test,local">
+    <springProfile name="dev,default,test,local,render,xampp">
         <root level="INFO">
             <appender-ref ref="CONSOLE"/>
         </root>

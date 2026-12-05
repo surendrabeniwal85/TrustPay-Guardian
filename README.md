@@ -6,7 +6,7 @@
 [![React](https://img.shields.io/badge/React-19.3-61dafb.svg)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7%2B-blue.svg)](https://www.typescriptlang.org/)
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED.svg)](https://www.docker.com/)
-[![JaCoCo Coverage](https://img.shields.io/badge/Coverage-80.5%25-green.svg)](docs/verification/phase-08.md)
+[![JaCoCo Coverage](https://img.shields.io/badge/Coverage-80.5%25-green.svg)](docs/TESTING_AND_DEBUGGING.md)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 > [!IMPORTANT]
@@ -114,20 +114,17 @@ Once initialized, access the platform at:
 - **Swagger OpenAPI Documentation:** `http://localhost:8080/swagger-ui.html`
 - **MailHog Simulated Inbox:** `http://localhost:8025`
 
-### Option B: Local Developer Mode
-If you prefer running services natively for development:
+### Option B: Local Developer Mode (SQLite + DBeaver or XAMPP MySQL)
+Run services natively with zero Docker required:
 
-1. **Start Database & MailHog:**
-   ```bash
-   docker compose up -d mysql mailhog
-   ```
-2. **Start Spring Boot Backend:**
+1. **Start Spring Boot Backend (SQLite persistent DB at `backend/data/trustpay_guardian.db`, openable in DBeaver):**
    ```bash
    cd backend
-   ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
-   # Windows: .\mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=dev
+   ./mvnw spring-boot:run
+   # Windows: .\mvnw.cmd spring-boot:run
+   # Optional XAMPP MySQL profile: .\mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=xampp
    ```
-3. **Start React Frontend:**
+2. **Start React Frontend:**
    ```bash
    cd frontend
    npm install
@@ -135,18 +132,23 @@ If you prefer running services natively for development:
    # Access UI at http://localhost:5173
    ```
 
+### Option C: Cloud Deployment (Vercel Frontend + Render Backend)
+- **Frontend (Vercel):** Uses root [`vercel.json`](vercel.json) and [`frontend/vercel.json`](frontend/vercel.json); set `VITE_API_BASE_URL=https://<your-render-service>.onrender.com/api/v1`.
+- **Backend (Render):** Uses [`render.yaml`](render.yaml) and [`backend/Dockerfile`](backend/Dockerfile) with `SPRING_PROFILES_ACTIVE=render` (persistent SQLite, JWT auth, `COOKIE_SAMESITE=None`, `COOKIE_SECURE=true`, and `FRONTEND_ORIGIN=https://<your-vercel-app>.vercel.app`).
+
 ---
 
 ## 5. Seed Demonstration Personas
 
-*Synthetic credentials seeded automatically in development mode:*
+*Synthetic credentials seeded automatically in `local` / `render` / `dev` modes (default password `DemoSeedPassword123!` in `local`/`render` or `Password123!` in `compose.yaml`):*
 
-| Role | Persona Name | Email | Password | Initial Account | Opening Balance |
+| Role | Persona Name | Email | Default Local Password | Initial Account | Opening Balance |
 |---|---|---|---|---|---|
-| **CUSTOMER** | John Doe | `john.doe@trustpay.internal` | `Password123!` | `TPG1000000001` | ₹50,000.00 |
-| **CUSTOMER** | Jane Smith | `jane.smith@trustpay.internal` | `Password123!` | `TPG1000000002` | ₹30,000.00 |
-| **FRAUD_ANALYST** | Alex Vance | `analyst@trustpay.internal` | `Password123!` | *Staff Persona* | *N/A* |
-| **ADMIN** | Sarah Connor | `admin@trustpay.internal` | `Password123!` | *Staff Persona* | *N/A* |
+| **CUSTOMER** | John Doe | `john.doe@example.com` | `DemoSeedPassword123!` | `TPG100000000001` | ₹50,000.00 |
+| **CUSTOMER** | Jane Smith | `jane.smith@example.com` | `DemoSeedPassword123!` | `TPG100000000002` | ₹30,000.00 |
+| **CUSTOMER** | Bob Johnson | `bob.johnson@example.com` | `DemoSeedPassword123!` | `TPG100000000003` | ₹20,000.00 |
+| **FRAUD_ANALYST** | Senior Fraud Analyst | `analyst@trustpay.internal` | `DemoSeedPassword123!` | *Staff Persona* | *N/A* |
+| **ADMIN** | System Administrator | `admin@trustpay.internal` | `DemoSeedPassword123!` | *Staff Persona* | *N/A* |
 
 ---
 
@@ -187,7 +189,6 @@ npx playwright test
 | [Security Review](docs/SECURITY_REVIEW.md) | OWASP Top 10 assessment, cryptographic controls, and token security analysis |
 | [Decisions Log (ADR)](docs/DECISIONS.md) | Architectural Decision Records explaining key design trade-offs |
 | [Interactive Demo Walkthrough](docs/DEMO_WALKTHROUGH.md) | Step-by-step guide to executing low-risk, held, and blocked transfer scenarios |
-| [Phase Verification Records](docs/verification/) | Evidence-based audit logs for every development phase (Phases 00 to 14) |
 | [Threat Model](docs/THREAT_MODEL.md) | STRIDE threat classification, attack vectors, and mitigations |
 | [Runbook](docs/RUNBOOK.md) | Operational playbooks for production deployment, backups, and disaster recovery |
 

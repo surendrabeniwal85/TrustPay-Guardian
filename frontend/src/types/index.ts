@@ -153,6 +153,9 @@ export interface AdminDashboardMetrics {
   blockedTransactions: number;
   openAlerts: number;
   activeRules: number;
+  alertsByStatus?: Record<string, number>;
+  alertsByRule?: Record<string, number>;
+  dailyTransactions?: Array<{ date: string; count: number }>;
 }
 
 export interface NotificationItem {

@@ -10,7 +10,6 @@ import org.slf4j.MDC;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 import org.springframework.web.context.request.RequestContextHolder;
@@ -51,7 +50,7 @@ public class AuditService {
         logAction(actor, action, entityType, entityId, details, ipAddress, requestId != null ? requestId : "SYS");
     }
 
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Transactional
     public void logAction(User actorUser, AuditAction action, AuditTargetType targetType,
                           String targetId, String detailsJson, String ipAddress, String requestId) {
         try {
